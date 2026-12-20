@@ -157,6 +157,11 @@ header p{font-size:11px;color:var(--muted);}
   .actions-row{flex-direction:column;}
   .btn{width:100%;text-align:center;}
 }
+.pass-wrap{position:relative;}
+.pass-wrap input{padding-right:40px !important;width:100%;box-sizing:border-box;}
+.pass-eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);cursor:pointer;font-size:17px;opacity:.65;user-select:none;line-height:1;}
+.pass-eye:hover{opacity:1;}
+.pass-eye.pass-hidden{opacity:.35;}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 </head>
@@ -170,8 +175,11 @@ header p{font-size:11px;color:var(--muted);}
     <p>Masukkan kode dan password untuk login</p>
     <input type="text" id="loginCode" placeholder="Kode (contoh: S005)" maxlength="12"
       onkeydown="if(event.key==='Enter')document.getElementById('loginPass').focus()">
-    <input type="password" id="loginPass" placeholder="Password"
-      onkeydown="if(event.key==='Enter')doLogin()">
+    <div class="pass-wrap">
+      <input type="password" id="loginPass" placeholder="Password"
+        onkeydown="if(event.key==='Enter')doLogin()">
+      <span class="pass-eye" onclick="togglePass('loginPass',this)">&#128065;</span>
+    </div>
     <button class="login-btn" onclick="doLogin()">Masuk</button>
     <div class="login-error" id="loginError">Kode atau password salah.</div>
     <div class="login-loading" id="loginLoading"><span class="spinner"></span>Memverifikasi...</div>
@@ -355,15 +363,24 @@ header p{font-size:11px;color:var(--muted);}
           <h2><span class="dot"></span>Ganti Password Supervisor</h2>
           <div class="field-group">
             <label>Password Lama</label>
-            <input type="password" id="spvPassLama" placeholder="Password lama">
+            <div class="pass-wrap">
+              <input type="password" id="spvPassLama" placeholder="Password lama">
+              <span class="pass-eye" onclick="togglePass('spvPassLama',this)">&#128065;</span>
+            </div>
           </div>
           <div class="field-group">
             <label>Password Baru</label>
-            <input type="password" id="spvPassBaru" placeholder="Password baru">
+            <div class="pass-wrap">
+              <input type="password" id="spvPassBaru" placeholder="Password baru">
+              <span class="pass-eye" onclick="togglePass('spvPassBaru',this)">&#128065;</span>
+            </div>
           </div>
           <div class="field-group">
             <label>Konfirmasi Password Baru</label>
-            <input type="password" id="spvPassKonfirm" placeholder="Ulangi password baru">
+            <div class="pass-wrap">
+              <input type="password" id="spvPassKonfirm" placeholder="Ulangi password baru">
+              <span class="pass-eye" onclick="togglePass('spvPassKonfirm',this)">&#128065;</span>
+            </div>
           </div>
           <div class="vmsg" id="spvPassMsg"></div>
           <div class="actions-row" style="margin-top:14px;">
@@ -393,7 +410,10 @@ header p{font-size:11px;color:var(--muted);}
     </div>
     <div class="field-group">
       <label>Password</label>
-      <input type="password" id="ms_pass" placeholder="Password login salesman">
+      <div class="pass-wrap">
+        <input type="password" id="ms_pass" placeholder="Password login salesman">
+        <span class="pass-eye" onclick="togglePass('ms_pass',this)">&#128065;</span>
+      </div>
     </div>
     <div class="vmsg" id="modalSlmMsg"></div>
     <div class="actions-row" style="margin-top:14px;">
@@ -412,6 +432,11 @@ var SHEET_URL='https://script.google.com/macros/s/AKfycbzm6ihuVCLmQo00J4_LNwpI3h
 var currentRole=null,currentCode=null,currentNama=null;
 var slmList=[],editKodeTarget=null,lastDataMap={};
 
+function togglePass(id,el){
+  var inp=document.getElementById(id);
+  if(inp.type==='password'){inp.type='text';el.classList.remove('pass-hidden');}
+  else{inp.type='password';el.classList.add('pass-hidden');}
+}
 function fmtRp(n){n=parseFloat(n)||0;return 'Rp '+Math.round(n).toLocaleString('id-ID');}
 function fmtPersen(bagian,total){total=parseFloat(total)||0;bagian=parseFloat(bagian)||0;if(total<=0)return '0,0%';var p=(bagian/total)*100;return p.toLocaleString('id-ID',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';}
 function persenAngka(bagian,total){total=parseFloat(total)||0;bagian=parseFloat(bagian)||0;if(total<=0)return 0;return (bagian/total)*100;}
