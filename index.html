@@ -315,6 +315,7 @@ header p{font-size:11px;color:var(--muted);}
           <div class="actions-row">
             <button class="btn btn-ghost" onclick="spvLoad()">&#128260; Refresh</button>
             <button class="btn btn-blue" onclick="generateWA()">&#128203; Generate Rekap WA</button>
+            <button class="btn btn-blue" onclick="excelDariWA()">&#128202; Excel bentuk WA</button>
             <button class="btn btn-green" onclick="exportExcel()">&#128202; Export Excel</button>
           </div>
           <div class="output-box" id="outputBox">
@@ -1049,6 +1050,28 @@ function tombolWaSalesman_() {
   };
 }
 tombolWaSalesman_();
+</script>
+<script>
+function excelDariWA(){
+  var teks=document.getElementById('outputText').textContent;
+  if(!teks.trim()||document.getElementById('outputBox').style.display==='none'){alert('Klik Generate Rekap WA dulu');return;}
+  var data=teks.split('\n').map(function(b){
+    var m=b.match(/^(.*?)\s*([:=])\s*(.*)$/);
+    if(!m||!m[3]) return [b,''];
+    var rp=m[3].match(/^(-?)\s*Rp\s*(-?)([\d.]+)$/);
+    return [m[1],rp?Number(rp[3].replace(/\./g,''))*((rp[1]||rp[2])?-1:1):m[3]];
+  });
+  var ws=XLSX.utils.aoa_to_sheet(data), merges=[];
+  data.forEach(function(r,i){
+    var a=ws[XLSX.utils.encode_cell({r:i,c:0})], b=ws[XLSX.utils.encode_cell({r:i,c:1})];
+    if(a) a.s={font:{bold:i===0||/^(Tunai|Hasil)/.test(r[0]),sz:i===0?14:11},alignment:{horizontal:i===0?'center':'left'}};
+    if(b&&typeof r[1]==='number'){b.z='"Rp "#,##0';b.s={alignment:{horizontal:'right'}};}
+    if(r[1]==='') merges.push({s:{r:i,c:0},e:{r:i,c:1}});
+  });
+  ws['!merges']=merges; ws['!cols']=[{wch:36},{wch:30}];
+  var wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Rekap WA');
+  XLSX.writeFile(wb,'Rekap-WA-'+(document.getElementById('spvTgl').value||todayStr())+'.xlsx');
+}
 </script>
 </body>
 </html>
